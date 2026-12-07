@@ -1,0 +1,108 @@
+{
+  "data": {
+    "format": "anndata_combined",
+    "path": "../pbmc10x_adata_r1.h5ad/pbmc10x_adata_r1.h5ad",
+    "backed": true,
+    "rna_modality": "rna",
+    "atac_modality": "atac",
+    "rna_layer": null,
+    "atac_layer": null,
+    "combined": {
+      "feature_modality_key": "modality",
+      "rna_feature_value": "Gene Expression",
+      "atac_feature_value": "Peaks"
+    },
+    "availability": {
+      "rna_observed_key": "modality",
+      "rna_observed_values": ["paired", "expression"],
+      "atac_observed_key": "modality",
+      "atac_observed_values": ["paired", "accessibility"],
+      "infer_from_nonzero": false
+    },
+    "batch_key": "modality",
+    "cell_id_key": null
+  },
+  "preprocessing": {
+    "backed_scan_chunk_size": 1000,
+    "rna": {
+      "min_cells": 0,
+      "min_fraction": 0.0,
+      "max_features": null,
+      "input_transform": "log1p_library_size",
+      "target_sum": 10000.0
+    },
+    "atac": {
+      "min_cells": 0,
+      "min_fraction": 0.0,
+      "max_features": null,
+      "input_transform": "tfidf",
+      "tfidf_scale": 10000.0
+    }
+  },
+  "split": {
+    "train_fraction": 0.7,
+    "validation_fraction": 0.15,
+    "test_fraction": 0.15,
+    "group_key": "barcodes",
+    "stratify_keys": []
+  },
+  "model": {
+    "modality_hidden_dims": [128, 128],
+    "shared_hidden_dims": [128],
+    "latent_dim": 16,
+    "decoder_hidden_dims": [128, 128],
+    "activation": "gelu",
+    "normalization": "layer",
+    "dropout": 0.1,
+    "batch_conditioning": true,
+    "batch_embedding_dim": 8,
+    "batch_adversary": {
+      "enabled": true,
+      "hidden_dims": [64, 32],
+      "gradient_reversal_scale": 1.0
+    }
+  },
+  "loss": {
+    "alignment_weight": 1.0,
+    "sigreg_weight": 0.02,
+    "rna_reconstruction_weight": 1.0,
+    "atac_reconstruction_weight": 1.0,
+    "batch_adversary_weight": 1.0,
+    "rna_likelihood": "negative_binomial",
+    "atac_likelihood": "bernoulli",
+    "sigreg": {
+      "enabled": true,
+      "num_slices": 256,
+      "num_knots": 17,
+      "t_max": 3.0,
+      "minimum_samples": 2
+    }
+  },
+  "training": {
+    "seed": 42,
+    "device": "cuda:1",
+    "deterministic": true,
+    "epochs": 500,
+    "batch_size": 128,
+    "num_workers": 0,
+    "num_threads": 1,
+    "pin_memory": true,
+    "drop_last": false,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.001,
+    "optimizer": "adamw",
+    "gradient_clip_norm": 0.0,
+    "mixed_precision": false,
+    "early_stopping": {
+      "enabled": true,
+      "patience": 50,
+      "min_delta": 0.0
+    }
+  },
+  "checkpoint": {
+    "directory": "../checkpoints/pbmc_jepa",
+    "filename": "model.pt",
+    "resume_if_exists": true,
+    "overwrite": false
+  }
+}

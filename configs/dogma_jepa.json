@@ -1,0 +1,108 @@
+{
+  "data": {
+    "format": "programmatic",
+    "path": "../dogma_all_genes_cells.h5ad/dogma_all_genes_cells.h5ad",
+    "backed": true,
+    "rna_modality": "rna",
+    "atac_modality": "atac",
+    "rna_layer": null,
+    "atac_layer": null,
+    "combined": {
+      "feature_modality_key": "Type",
+      "rna_feature_value": "Gene Expression",
+      "atac_feature_value": "Peaks"
+    },
+    "availability": {
+      "rna_observed_key": null,
+      "rna_observed_values": null,
+      "atac_observed_key": null,
+      "atac_observed_values": null,
+      "infer_from_nonzero": false
+    },
+    "batch_key": "batch",
+    "cell_id_key": null
+  },
+  "preprocessing": {
+    "backed_scan_chunk_size": 1000,
+    "rna": {
+      "min_cells": 1,
+      "min_fraction": 0.01,
+      "max_features": null,
+      "input_transform": "log1p_library_size",
+      "target_sum": 10000.0
+    },
+    "atac": {
+      "min_cells": 1,
+      "min_fraction": 0.01,
+      "max_features": null,
+      "input_transform": "tfidf",
+      "tfidf_scale": 10000.0
+    }
+  },
+  "split": {
+    "train_fraction": 0.7,
+    "validation_fraction": 0.15,
+    "test_fraction": 0.15,
+    "group_key": null,
+    "stratify_keys": ["sample_type", "cell_type"]
+  },
+  "model": {
+    "modality_hidden_dims": [128, 128],
+    "shared_hidden_dims": [128],
+    "latent_dim": 16,
+    "decoder_hidden_dims": [128, 128],
+    "activation": "gelu",
+    "normalization": "layer",
+    "dropout": 0.1,
+    "batch_conditioning": true,
+    "batch_embedding_dim": 8,
+    "batch_adversary": {
+      "enabled": true,
+      "hidden_dims": [64, 32],
+      "gradient_reversal_scale": 1.0
+    }
+  },
+  "loss": {
+    "alignment_weight": 1.0,
+    "sigreg_weight": 0.02,
+    "rna_reconstruction_weight": 1.0,
+    "atac_reconstruction_weight": 1.0,
+    "batch_adversary_weight": 1.0,
+    "rna_likelihood": "negative_binomial",
+    "atac_likelihood": "bernoulli",
+    "sigreg": {
+      "enabled": true,
+      "num_slices": 256,
+      "num_knots": 17,
+      "t_max": 3.0,
+      "minimum_samples": 2
+    }
+  },
+  "training": {
+    "seed": 42,
+    "device": "cuda:0",
+    "deterministic": true,
+    "epochs": 500,
+    "batch_size": 128,
+    "num_workers": 0,
+    "num_threads": 1,
+    "pin_memory": true,
+    "drop_last": false,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.001,
+    "optimizer": "adamw",
+    "gradient_clip_norm": 0.0,
+    "mixed_precision": false,
+    "early_stopping": {
+      "enabled": true,
+      "patience": 50,
+      "min_delta": 0.0
+    }
+  },
+  "checkpoint": {
+    "directory": "../checkpoints/dogma_jepa",
+    "filename": "model.pt",
+    "resume_if_exists": true,
+    "overwrite": false
+  }
+}
